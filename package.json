@@ -1,0 +1,1 @@
+{"type":"module","name":"afterlife","private":true,"scripts":{"start":"node server.mjs","test":"node --test test/*.test.mjs","collect":"node scripts/collect.mjs"},"engines":{"node":">=22"}}

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterlife: what happens to pump.fun tokens after they graduate</title>
+<meta name="description" content="A survival study of pump.fun graduates, sampled from Solana mainnet and measured with CoinGecko onchain data.">
+<meta property="og:title" content="Afterlife: what happens to pump.fun tokens after they graduate">
+<meta property="og:description" content="A survival study of pump.fun graduates, sampled from Solana mainnet and measured with CoinGecko onchain data.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef1f4;
+    --ink: #16202a;
+    --soft: #56636f;
+    --rule: #c9d1d9;
+    --pulse: #2f5bea;   /* full graduations, alive */
+    --ember: #c98a00;   /* micro graduations */
+    --ash: #9aa5b0;     /* dead / everything else */
+    --panel: #ffffff;
+    --display: "Familjen Grotesk", system-ui, sans-serif;
+    --text: "Newsreader", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 19px/1.55 var(--text); }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--pulse); outline-offset: 2px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.top { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0; font: 600 15px/1 var(--display); }
+  header.top a { text-decoration: none; }
+  .brand { font-size: 18px; letter-spacing: -0.01em; }
+  .brand svg { vertical-align: -3px; margin-right: 6px; }
+
+  .hero { padding: 36px 0 12px; }
+  .hero h1 { font: 700 clamp(34px, 5.4vw, 64px)/1.02 var(--display); letter-spacing: -0.03em; margin: 0; max-width: 17ch; }
+  .hero .count { color: var(--pulse); font-variant-numeric: tabular-nums; }
+  .dek { max-width: 62ch; color: var(--soft); margin: 18px 0 0; }
+
+  figure.curve { margin: 34px 0 0; background: var(--panel); border-radius: 14px; padding: 22px 22px 14px; }
+  figure.curve figcaption { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 500 15px/1.3 var(--display); color: var(--soft); margin-bottom: 8px; }
+  .key { display: inline-flex; align-items: center; gap: 8px; }
+  .swatch { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  svg.chart text { font: 500 13px var(--display); fill: var(--soft); }
+  svg.chart .grid { stroke: #e4e8ec; }
+  .note { font-size: 15px; color: var(--soft); margin: 10px 2px 0; }
+
+  section { padding: 56px 0 0; }
+  h2 { font: 700 30px/1.12 var(--display); letter-spacing: -0.02em; margin: 0 0 14px; max-width: 26ch; }
+  .lede { max-width: 64ch; margin: 0 0 24px; }
+
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+  .tier { background: var(--panel); border-radius: 14px; padding: 22px; border-top: 5px solid var(--c); }
+  .tier h3 { font: 700 21px/1.2 var(--display); margin: 0 0 4px; }
+  .tier .who { color: var(--soft); font-size: 16px; margin: 0 0 16px; }
+  .tier dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; font: 500 16px/1.35 var(--display); }
+  .tier dt { color: var(--soft); font-weight: 500; }
+  .tier dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .check { background: var(--ink); color: #f3f6f8; border-radius: 18px; padding: 30px; margin-top: 56px; }
+  .check h2 { color: #fff; }
+  .check p { color: #c4ccd4; max-width: 60ch; margin: 0 0 18px; }
+  form.lookup { display: flex; gap: 10px; flex-wrap: wrap; }
+  form.lookup input { flex: 1 1 360px; font: 500 17px var(--display); padding: 14px 16px; border-radius: 10px; border: 1px solid #3a4652; background: #0f171f; color: #fff; }
+  button { font: 600 17px var(--display); padding: 14px 20px; border-radius: 10px; border: 0; background: var(--pulse); color: #fff; cursor: pointer; }
+  button.quiet { background: transparent; border: 1px solid #3a4652; color: #e6ebef; }
+  button[disabled] { opacity: .6; cursor: progress; }
+  .examples { margin-top: 12px; font: 500 15px var(--display); color: #9fabb6; display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
+  .examples button { padding: 6px 10px; font-size: 14px; }
+  .result { margin-top: 24px; }
+  .result:empty { display: none; }
+  .card { background: #0f171f; border: 1px solid #2c3742; border-radius: 14px; padding: 22px; }
+  .card h3 { font: 700 24px/1.2 var(--display); margin: 0 0 4px; color: #fff; display: flex; align-items: center; gap: 12px; }
+  .card h3 img { width: 36px; height: 36px; border-radius: 50%; }
+  .verdict { font: 600 20px/1.35 var(--display); color: #fff; margin: 14px 0 18px; max-width: 46ch; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 0 0 18px; }
+  .facts div { border-left: 2px solid #2c3742; padding-left: 12px; }
+  .facts span { display: block; font: 500 14px var(--display); color: #9fabb6; }
+  .facts b { font: 700 20px var(--display); color: #fff; font-variant-numeric: tabular-nums; }
+  .card .bars { display: flex; align-items: flex-end; gap: 3px; height: 64px; margin: 6px 0 8px; }
+  .card .bars i { flex: 1; background: #34414d; border-radius: 2px 2px 0 0; min-height: 2px; }
+  .card .bars i.live { background: var(--pulse); }
+  .card small { color: #9fabb6; font-size: 14px; display: block; }
+  .card .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .err { color: #ffd38a; font: 500 17px var(--display); }
+
+  table { border-collapse: collapse; width: 100%; font: 500 15px/1.35 var(--display); font-variant-numeric: tabular-nums; }
+  th { text-align: left; color: var(--soft); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  td { padding: 8px 10px; border-bottom: 1px solid #dde3e8; }
+  td.n, th.n { text-align: right; }
+  details { background: var(--panel); border-radius: 14px; padding: 16px 20px; margin-top: 14px; }
+  summary { cursor: pointer; font: 600 17px var(--display); }
+  .scroll { overflow-x: auto; margin-top: 12px; }
+  .method { max-width: 68ch; }
+  .method li { margin-bottom: 8px; }
+  footer { padding: 56px 0 40px; color: var(--soft); font-size: 15px; }
+  .share { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .share button { background: var(--ink); }
+  .share button.alt { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    figure.curve, .check { padding: 18px; }
+    .check { border-radius: 14px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1.6s ease-out .2s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8h5l2-6 3 12 2-6h8" fill="none" stroke="#2f5bea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Afterlife</a>
+    <a href="https://github.com/udaysehgal/afterlife">Source and method</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1 id="headline">Measuring what happens to pump.fun tokens after they graduate.</h1>
+      <p class="dek" id="dek">Loading the cohort…</p>
+    </div>
+
+    <figure class="curve" aria-labelledby="curve-cap">
+      <figcaption id="curve-cap">
+        <span class="key"><span class="swatch" style="background:var(--pulse)"></span>Full graduations</span>
+        <span class="key"><span class="swatch" style="background:var(--ember)"></span>Micro graduations</span>
+        <span>Share still trading at least $1,000 a day, by day since graduation</span>
+      </figcaption>
+      <svg class="chart" id="chart" viewBox="0 0 1000 420" role="img" aria-label="Survival curve"></svg>
+      <p class="note" id="chart-note"></p>
+    </figure>
+    <div class="share">
+      <button type="button" id="share-x">Post these numbers on X</button>
+      <button type="button" class="alt" id="copy-link">Copy link</button>
+    </div>
+
+    <section>
+      <h2>Two kinds of graduation</h2>
+      <p class="lede" id="tier-lede">pump.fun migrates every completed bonding curve into a PumpSwap pool. The migration transaction records how much SOL went into the new pool, and that number splits graduates into two very different groups.</p>
+      <div class="tiers" id="tiers"></div>
+    </section>
+
+    <div class="check" id="check">
+      <h2>Check a graduate</h2>
+      <p>Paste a pump.fun token address. Afterlife finds its graduation on Solana, reads its life since then from CoinGecko, and places it against the cohort.</p>
+      <form class="lookup" id="lookup">
+        <label class="visually-hidden" for="mint" style="position:absolute;left:-9999px">Token address</label>
+        <input id="mint" name="mint" placeholder="Token address ending in pump" autocomplete="off" spellcheck="false" required>
+        <button type="submit" id="go">Check token</button>
+      </form>
+      <div class="examples" id="examples"></div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+
+    <section>
+      <h2>The cohort</h2>
+      <p class="lede" id="cohort-lede"></p>
+      <details>
+        <summary>Graduations per day on Solana</summary>
+        <div class="scroll"><table id="per-day"></table></div>
+      </details>
+      <details>
+        <summary>Every sampled graduate, with its migration transaction</summary>
+        <div class="scroll"><table id="rows"></table></div>
+      </details>
+    </section>
+
+    <section class="method">
+      <h2>How this is measured</h2>
+      <ol id="method">
+        <li>Solana: every transaction signed by pump.fun's migration authority in the window is listed through <code>getSignaturesForAddress</code>. An evenly spaced sample per UTC day is fetched with <code>getTransaction</code> and kept only if it is a pump.fun <code>Migrate</code> call. The pool's WSOL balance after the transaction is the seeded SOL.</li>
+        <li>CoinGecko: the token endpoint gives price, FDV, 24-hour volume, reserve and the launchpad's migrated pool. The pool's daily OHLCV gives volume and highs for each day since graduation.</li>
+        <li>A graduate counts only when the pool from the migration transaction matches the pool CoinGecko reports.</li>
+        <li>A day is alive with at least $1,000 of DEX volume. Peak FDV uses daily highs capped at three times the day's open or close, so a single stray trade can't set the peak.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p id="attribution">Market data from CoinGecko. Graduations from Solana mainnet. Not financial advice.</p>
+  </footer>
+</div>
+
+<script type="module">
+import { summarize, quantile, percentileOf, ALIVE_USD } from "/lib/metrics.mjs";
+
+const $ = (id) => document.getElementById(id);
+const fmtUsd = (v) => v == null ? "n/a" : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${Math.round(v)}`;
+const pct = (v, d = 0) => v == null ? "n/a" : `${(v * 100).toFixed(d)}%`;
+const num = (v) => v.toLocaleString("en-US");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tx = (sig) => `https://explorer.solana.com/tx/${sig}`;
+const FULL = 50, MICRO = 5;
+const tierOf = (r) => r.seedSol >= FULL ? "full" : r.seedSol < MICRO ? "micro" : "mid";
+
+const data = await (await fetch("/data/cohort.json")).json();
+const rows = data.rows.filter((r) => r.verified && r.outcome);
+const all = summarize(rows);
+const full = rows.filter((r) => tierOf(r) === "full");
+const micro = rows.filter((r) => tierOf(r) === "micro");
+const mid = rows.filter((r) => tierOf(r) === "mid");
+const sFull = summarize(full), sMicro = summarize(micro);
+const window = `${data.window.from.slice(5, 10).replace("-", "/")}–${new Date(Date.parse(data.window.to) - 1).toISOString().slice(5, 10).replace("-", "/")}`;
+const fmtDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const fromLabel = fmtDate(data.window.from), toLabel = fmtDate(Date.parse(data.window.to) - 1);
+const dayN = (s, d) => s.survival.find((p) => p.day === d);
+const w7 = dayN(sFull, 7), w1 = dayN(sFull, 1);
+
+// Headline written from the data.
+$("headline").innerHTML = w7
+  ? `A week after graduating, <span class="count">${pct(w7.share)}</span> of full pump.fun graduates still trade.`
+  : `What happens to pump.fun tokens after they graduate.`;
+const totalTx = data.method.totalGraduationTxs;
+$("dek").textContent = `pump.fun signed ${num(totalTx)} migrations between ${fromLabel} and ${toLabel}. Afterlife sampled ${num(rows.length)} of them across every day, confirmed each graduation on Solana, and followed its pool with CoinGecko onchain data. Full graduations are the ones that seeded at least ${FULL} SOL into the new pool.`;
+
+// Survival chart.
+function chart() {
+  const W = 1000, H = 420, L = 56, R = 20, T = 16, B = 40;
+  const maxDay = Math.max(...[sFull, sMicro].flatMap((s) => s.survival.map((p) => p.day)), 7);
+  const x = (d) => L + (d / maxDay) * (W - L - R);
+  const y = (v) => T + (1 - v) * (H - T - B);
+  let g = "";
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`;
+  for (let d = 0; d <= maxDay; d++) if (d % (maxDay > 10 ? 2 : 1) === 0) g += `<text x="${x(d)}" y="${H - 12}" text-anchor="middle">${d === 0 ? "Day 0" : d}</text>`;
+  const line = (s, color, label) => {
+    if (!s.survival.length) return "";
+    const pts = s.survival.map((p) => [x(p.day), y(p.share)]);
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const last = s.survival.at(-1);
+    return `<polyline class="draw" style="--len:${Math.ceil(len)}" points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`
+      + s.survival.map((p) => `<circle cx="${x(p.day)}" cy="${y(p.share)}" r="4" fill="${color}"><title>${label}, day ${p.day}: ${p.alive} of ${p.atRisk} still trading (${pct(p.share, 1)})</title></circle>`).join("")
+      + `<text x="${x(last.day) - 4}" y="${y(last.share) - 12}" text-anchor="end" style="fill:${color};font-weight:700">${pct(last.share, 1)} on day ${last.day}</text>`;
+  };
+  $("chart").innerHTML = g + line(sMicro, "var(--ember)", "Micro graduations") + line(sFull, "var(--pulse)", "Full graduations");
+  $("chart-note").textContent = `Each point counts only tokens old enough to have completed that day. Day 0 is the UTC day of graduation. Hover a point for counts.`;
+}
+chart();
+
+// Tier cards.
+function tierCard(title, who, s, color) {
+  const d1 = dayN(s, 1), d7 = dayN(s, 7);
+  return `<article class="tier" style="--c:${color}">
+    <h3>${title}</h3><p class="who">${who}</p>
+    <dl>
+      <dt>Sampled graduates</dt><dd>${num(s.tokens)}</dd>
+      <dt>Trading the day after</dt><dd>${d1 ? pct(d1.share) : "n/a"}</dd>
+      <dt>Trading a week later</dt><dd>${d7 ? pct(d7.share) : "n/a"}</dd>
+      <dt>Peak on graduation day</dt><dd>${pct(s.peakOnGraduationDay)}</dd>
+      <dt>Median peak FDV</dt><dd>${fmtUsd(s.medianPeakFdv)}</dd>
+      <dt>Reached $1M FDV</dt><dd>${pct(s.reached1m, 1)}</dd>
+      <dt>Down 90% or more from peak</dt><dd>${pct(s.drawdown90)}</dd>
+    </dl></article>`;
+}
+const seedFull = quantile(full.map((r) => r.seedSol), 0.5), seedMicro = quantile(micro.map((r) => r.seedSol), 0.5);
+$("tiers").innerHTML = tierCard("Full graduations", `${FULL} SOL or more seeded, median ${seedFull?.toFixed(1)} SOL. ${pct(full.length / rows.length)} of the sample.`, sFull, "var(--pulse)")
+  + tierCard("Micro graduations", `Under ${MICRO} SOL seeded, median ${seedMicro?.toFixed(2)} SOL. ${pct(micro.length / rows.length)} of the sample.`, sMicro, "var(--ember)");
+
+// Cohort tables.
+$("cohort-lede").textContent = `${num(rows.length)} verified graduates from ${fromLabel} to ${toLabel}, data fetched ${new Date(data.generatedAt).toUTCString().replace(":00 GMT", " UTC").slice(5)}. ${data.excluded} sampled migrations lacked a verified match between CoinGecko's pool and the on-chain pool with positive SOL seed.`;
+const perDay = Object.entries(data.method.graduationsPerDay);
+$("per-day").innerHTML = `<thead><tr><th>UTC day</th><th class="n">Migrations signed</th><th class="n">Sampled</th><th class="n">Full</th><th class="n">Micro</th></tr></thead><tbody>${perDay.map(([d, n]) => {
+  const day = rows.filter((r) => new Date(r.blockTime * 1000).toISOString().startsWith(d));
+  return `<tr><td>${d}</td><td class="n">${num(n)}</td><td class="n">${day.length}</td><td class="n">${day.filter((r) => tierOf(r) === "full").length}</td><td class="n">${day.filter((r) => tierOf(r) === "micro").length}</td></tr>`;
+}).join("")}</tbody>`;
+const sorted = [...rows].sort((a, b) => (b.outcome.peakFdv || 0) - (a.outcome.peakFdv || 0));
+$("rows").innerHTML = `<thead><tr><th>Token</th><th>Graduated (UTC)</th><th class="n">SOL seeded</th><th class="n">Peak FDV</th><th class="n">FDV now</th><th class="n">Last $1K day</th><th>Migration</th></tr></thead><tbody>${sorted.map((r) => `<tr>
+  <td><a href="#check" data-mint="${esc(r.mint)}">${esc(r.symbol || r.mint.slice(0, 6))}</a></td>
+  <td>${new Date(r.blockTime * 1000).toISOString().slice(0, 16).replace("T", " ")}</td>
+  <td class="n">${r.seedSol.toFixed(r.seedSol < 10 ? 2 : 1)}</td>
+  <td class="n">${fmtUsd(r.outcome.peakFdv)}</td>
+  <td class="n">${fmtUsd(r.outcome.fdvNow)}</td>
+  <td class="n">${r.outcome.lastActiveDay == null ? "never" : `day ${r.outcome.lastActiveDay}`}</td>
+  <td><a href="${tx(r.signature)}" target="_blank" rel="noopener">${r.signature.slice(0, 8)}…</a></td></tr>`).join("")}</tbody>`;
+document.addEventListener("click", (e) => {
+  const m = e.target.closest("[data-mint]");
+  if (m) { e.preventDefault(); $("mint").value = m.dataset.mint; check(m.dataset.mint); $("check").scrollIntoView({ behavior: "smooth" }); }
+});
+
+// Examples: the cohort's highest peak, and a typical full graduate.
+const ex = [sorted.find((r) => tierOf(r) === "full"), full.sort((a, b) => a.outcome.peakFdv - b.outcome.peakFdv)[Math.floor(full.length / 2)]].filter(Boolean);
+$("examples").innerHTML = `Try ${ex.map((r, i) => `<button type="button" class="quiet" data-mint="${esc(r.mint)}">${i === 0 ? "the cohort's top peak" : "a median full graduate"} (${esc(r.symbol)})</button>`).join("")}`;
+
+// Lookup.
+const peakFdvsFull = full.map((r) => r.outcome.peakFdv);
+async function check(mint) {
+  $("go").disabled = true;
+  $("result").innerHTML = `<p class="err" style="color:#c4ccd4">Finding the graduation on Solana and reading CoinGecko…</p>`;
+  try {
+    const res = await fetch(`/api/token?mint=${encodeURIComponent(mint)}`);
+    const t = await res.json();
+    if (!res.ok) throw new Error(t.error + (t.graduationPercentage != null ? ` Its bonding curve is ${t.graduationPercentage.toFixed(1)}% complete.` : ""));
+    const o = t.outcome;
+    const seed = t.graduation?.seedSol;
+    const tier = seed == null ? null : seed >= FULL ? "full" : seed < MICRO ? "micro" : "mid";
+    const peers = tier === "micro" ? micro : tier === "full" ? full : tier === "mid" ? mid : [];
+    const peerLabel = { micro: "micro", full: "full", mid: "mid-sized" }[tier];
+    const beat = percentileOf(o.peakFdv, peers.map((r) => r.outcome.peakFdv));
+    const sameAge = peers.filter((r) => r.outcome.ageDays >= o.ageDays);
+    const aliveAtAge = sameAge.length ? sameAge.filter((r) => (r.outcome.volumes[Math.min(o.ageDays - 1, r.outcome.volumes.length - 1)] || 0) >= ALIVE_USD).length / sameAge.length : null;
+    const stillLive = (o.volumes.at(-2) ?? o.volumes.at(-1) ?? 0) >= ALIVE_USD || o.aliveNow;
+    const verdict = stillLive
+      ? `Still trading ${o.ageDays} days after graduating.${aliveAtAge != null && o.ageDays > 0 ? ` ${pct(aliveAtAge)} of ${peerLabel} graduates in the cohort were still trading at that age.` : ""}`
+      : o.lastActiveDay == null ? `Never reached $1,000 of daily volume after graduating.` : `Went quiet on day ${o.lastActiveDay + 1} after graduating, the last day with $1,000 of volume being day ${o.lastActiveDay}.`;
+    const maxV = Math.max(...o.volumes, ALIVE_USD);
+    $("result").innerHTML = `<div class="card">
+      <h3>${t.image ? `<img src="${esc(t.image)}" alt="">` : ""}${esc(t.name)} <span style="color:#9fabb6;font-weight:500">${esc(t.symbol)}</span></h3>
+      <p class="verdict">${verdict}</p>
+      <div class="facts">
+        <div><span>Graduated</span><b>${new Date((t.graduation?.blockTime ?? Date.parse(t.completedAt) / 1000) * 1000).toISOString().slice(0, 10)}</b></div>
+        <div><span>SOL seeded</span><b>${seed == null ? "n/a" : seed.toFixed(seed < 10 ? 2 : 1)}</b></div>
+        <div><span>Peak FDV</span><b>${fmtUsd(o.peakFdv)}</b></div>
+        <div><span>FDV now</span><b>${fmtUsd(o.fdvNow)}</b></div>
+        <div><span>From peak</span><b>${o.drawdown == null ? "n/a" : `−${pct(o.drawdown)}`}</b></div>
+        <div><span>Peak beats</span><b>${beat == null ? "n/a" : `${pct(beat)} of peers`}</b></div>
+      </div>
+      <small>Daily DEX volume since graduation. Blue days cleared $1,000.</small>
+      <div class="bars" aria-label="Daily volume bars">${o.volumes.map((v, d) => `<i class="${v >= ALIVE_USD ? "live" : ""}" style="height:${Math.max(3, Math.sqrt(v / maxV) * 100)}%" title="Day ${d}: ${fmtUsd(v)}"></i>`).join("")}</div>
+      <small>${t.graduation ? `Graduation verified on Solana: <a href="${tx(t.graduation.signature)}" target="_blank" rel="noopener">migration transaction</a>.` : esc(t.note || "Graduation time from CoinGecko launchpad data.")} ${esc(t.source)}, fetched ${t.fetchedAt.slice(11, 16)} UTC.</small>
+      <div class="actions"><button type="button" class="quiet" id="share-token">Post this result on X</button></div>
+    </div>`;
+    $("share-token").onclick = () => shareX(`${t.symbol} graduated from pump.fun ${o.ageDays} days ago. ${verdict} Checked with Afterlife (CoinGecko onchain data + Solana):`, `${location.origin}/?mint=${mint}`);
+    history.replaceState(null, "", `?mint=${mint}#check`);
+  } catch (e) {
+    $("result").innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  } finally {
+    $("go").disabled = false;
+  }
+}
+$("lookup").addEventListener("submit", (e) => { e.preventDefault(); check($("mint").value.trim()); });
+
+function shareX(text, url) {
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener");
+}
+$("share-x").onclick = () => shareX(`${w7 ? `Only ${pct(w7.share)} of full pump.fun graduates still trade a week later.` : ""} ${sMicro.tokens ? `${pct(micro.length / rows.length)} of graduations now seed under ${MICRO} SOL.` : ""} Survival study from ${num(rows.length)} Solana migrations + CoinGecko onchain data:`.trim(), location.origin);
+$("copy-link").onclick = async () => { await navigator.clipboard.writeText(location.origin); $("copy-link").textContent = "Link copied"; };
+$("attribution").innerHTML = `Market data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">${esc(data.method.coingecko.split(":")[0])}</a>. Graduations: Solana mainnet. Not financial advice.`;
+
+const q = new URLSearchParams(location.search).get("mint");
+if (q) { $("mint").value = q; check(q); }
+</script>
+</body>
+</html>
