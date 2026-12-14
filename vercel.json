@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "buildCommand": "node scripts/build.mjs",
+  "outputDirectory": "dist",
+  "functions": { "api/token.mjs": { "maxDuration": 30 } },
+  "headers": [{ "source": "/data/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=300" }] }]
+}
