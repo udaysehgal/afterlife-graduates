@@ -1,0 +1,8 @@
+node_modules
+dist/
+.env
+.env.local
+data/raw/
+data/trial.json
+data/collect.log
+.vercel
